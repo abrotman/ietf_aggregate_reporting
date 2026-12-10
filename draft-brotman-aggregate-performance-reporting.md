@@ -2,16 +2,16 @@
 Title = "Aggregate Performance Reporting"
 abbrev = "APR"
 category = "std"
-docName = "draft-ietf-mailmaint-aprf-01"
+docName = "draft-ietf-mailmaint-aprf-02"
 ipr = "trust200902"
 area = "Applications"
 keyword = [""]
 
-date = 2026-10-31T00:00:00Z
+date = 2026-12-10T00:00:00Z
 
 [seriesInfo]
 name = "Internet-Draft"
-value = "draft-ietf-mailmaint-aprf-01"
+value = "draft-ietf-mailmaint-aprf-02"
 stream = "IETF"
 status = "standard"
 
@@ -102,20 +102,15 @@ sel1._aprf._domainkey.foo.example.org
 
 Effectively: <s value>._aprf._domainkey.<d value>
 
-There is the option to use a wildcard [@?RFC1034] to the left of the '_aprf' 
-label.  This would use the same record for all selectors, unless specifically 
-stated in the DNS system. 
-
 Additionally, the publishing entity may opt to omit the selector from the 
 declaration, and cover all selectors. This is similar to a wildcard record.
 The record format would be:
 
 _aprf._domainkey.foo.example.org 
 
-A signing entity can opt to mix wildcard and explicit selector defintions. As
-defined with DNS, the explicit definition gets precedence over the wildcard
-result.  In the absence of an explicit selector-based record, the wildcard
-record would then be used.
+A signing entity can opt to mix wildcard and explicit selector definitions. If
+a named selector record exists, that MUST take precedent over the wildcard
+declaration.  Otherwise, the wildcard option, if present, MUST be used.
 
 A message can carry more than one valid DKIM signature, for example when an 
 email service provider signs with its own domain as well as the customer 
@@ -233,6 +228,10 @@ The report MUST contain data for one UTC day.  It MUST begin at 0000UTC, and
 MUST end at 2359.59UTC on that day.
 
 ## Document Contents
+
+Regardless of whether the DNS record is discovered via a direct record or a
+wildcard, the report data MUST contain information for a single selector:domain
+tuple.
 
 ### Header
 
@@ -352,6 +351,15 @@ Sample segment:
 The report generator MAY provide information about these categories in the 
 "extra_info" header.
 
+If the MBP has received a volume that is lower than their smallest bucket,
+the report SHOULD contain a string that demonstrates that lowest bucket, 
+something like:
+
+...
+"inbox": "0-1000"
+...
+
+
 # Engagement
 
 This segment is to disclose data around user engagement, and how that may 
@@ -402,10 +410,6 @@ there is a plain-text portion of the report, the Content-Type MUST
 be "text/plain".
 
 Reports will be delivered via SMTP to the destination address.
-
-NOTE: I'd like to suggest that if the discovery was based on a wildcard
-record that the <DKIM Selector> above be an "!", or we just omit it
-completely (and have two underscores in a row).
 
 ## Compression
 
